@@ -1,0 +1,11 @@
+{
+  "name": "MON CAP — Dashboard Personnel",
+  "short_name": "MON CAP",
+  "description": "Mon tableau de bord personnel : tâches, mariage, argent, objectifs et progression.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4f1",
+  "theme_color": "#b8863f",
+  "orientation": "portrait",
+  "lang": "fr"
+}

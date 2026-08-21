@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MON CAP — Dashboard Personnel</title>
+<style>
+:root{
+  --bg:#f6f4f1; --bg-card:#ffffff; --text:#1a1a1a; --text-soft:#6b6b6b; --border:#e8e5e0;
+  --accent:#b8863f; --accent-soft:#f1e4cf; --danger:#c0463c; --warn:#d68a2e; --ok:#3f7d52;
+  --nav-bg:#ffffff; --shadow:0 2px 10px rgba(0,0,0,0.05); --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#121212; --bg-card:#1c1c1c; --text:#f0ede8; --text-soft:#9a9a9a; --border:#2c2c2c;
+  --accent:#d9a85a; --accent-soft:#2e2718; --danger:#e0685c; --warn:#e0a04a; --ok:#5cae78;
+  --nav-bg:#181818; --shadow:0 2px 14px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--text); transition:background .2s,color .2s;
+  padding-bottom:78px; overflow-x:hidden; -webkit-tap-highlight-color:transparent;
+}
+h1,h2,h3{font-weight:700; letter-spacing:-.02em;}
+.container{max-width:560px; margin:0 auto; padding:16px 16px 12px;}
+.hidden{display:none !important;}
+.card{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow);}
+.card h3{font-size:15px; margin-bottom:10px; display:flex; align-items:center; gap:6px;}
+.row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.muted{color:var(--text-soft); font-size:13px;}
+button{font-family:inherit; cursor:pointer; border:none;}
+.btn{background:var(--accent); color:#fff; padding:12px 16px; border-radius:12px; font-size:15px; font-weight:600;}
+.btn:active{transform:scale(.97);}
+.btn-outline{background:transparent; border:1.5px solid var(--border); color:var(--text); padding:11px 16px; border-radius:12px; font-weight:600;}
+.btn-ghost{background:var(--accent-soft); color:var(--accent); padding:8px 12px; border-radius:10px; font-size:13px; font-weight:600;}
+.btn-danger{background:var(--danger); color:#fff;}
+.btn-block{width:100%;}
+input,select,textarea{
+  width:100%; background:var(--bg); border:1.5px solid var(--border); color:var(--text);
+  padding:11px 12px; border-radius:10px; font-size:15px; font-family:inherit; margin-bottom:10px;
+}
+input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent);}
+label{font-size:12px; color:var(--text-soft); font-weight:600; display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:.03em;}
+.field{margin-bottom:12px;}
+
+/* Top bar */
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 16px 4px; max-width:560px; margin:0 auto;}
+.brand{font-size:20px; font-weight:800; letter-spacing:-.03em;}
+.brand span{color:var(--accent);}
+.icon-btn{width:40px; height:40px; border-radius:50%; background:var(--bg-card); border:1px solid var(--border); font-size:18px; display:flex; align-items:center; justify-content:center;}
+
+/* Progress bar */
+.progress-wrap{background:var(--border); border-radius:20px; height:12px; overflow:hidden; margin:8px 0;}
+.progress-fill{height:100%; background:linear-gradient(90deg,var(--accent),var(--warn)); border-radius:20px; transition:width .4s ease;}
+.progress-fill.thin{}
+.progress-thin-wrap{background:var(--border); border-radius:20px; height:6px; overflow:hidden; margin:6px 0;}
+.progress-thin-fill{height:100%; background:var(--accent); border-radius:20px; transition:width .4s ease;}
+
+/* Greeting card */
+.greet-card{background:linear-gradient(135deg,var(--accent),#8f5f2b); color:#fff; border-radius:20px; padding:22px; margin-bottom:16px;}
+[data-theme="dark"] .greet-card{background:linear-gradient(135deg,#3a2c14,#1c1608);}
+.greet-card h2{font-size:22px; margin-bottom:2px;}
+.greet-card .sub{font-size:14px; opacity:.9; margin-bottom:14px;}
+.greet-stats{display:flex; gap:10px;}
+.greet-stat{flex:1; background:rgba(255,255,255,.15); border-radius:12px; padding:10px; text-align:center;}
+.greet-stat .num{font-size:20px; font-weight:800;}
+.greet-stat .lbl{font-size:11px; opacity:.85;}
+
+.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;}
+.stat-box{background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center;}
+.stat-box .num{font-size:22px; font-weight:800; color:var(--accent);}
+.stat-box .lbl{font-size:12px; color:var(--text-soft); margin-top:2px;}
+
+/* Task item */
+.task{display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid var(--border);}
+.task:last-child{border-bottom:none;}
+.checkbox{width:24px; height:24px; min-width:24px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:14px; margin-top:1px;}
+.checkbox.checked{background:var(--ok); border-color:var(--ok); color:#fff;}
+.task-content{flex:1; min-width:0;}
+.task-title{font-size:15px; font-weight:600; word-break:break-word;}
+.task.done .task-title{text-decoration:line-through; color:var(--text-soft); font-weight:500;}
+.task-meta{display:flex; flex-wrap:wrap; gap:6px; margin-top:5px;}
+.tag{font-size:11px; padding:3px 8px; border-radius:8px; background:var(--bg); border:1px solid var(--border); color:var(--text-soft);}
+.tag.prio-red{background:rgba(192,70,60,.12); color:var(--danger); border-color:transparent;}
+.tag.prio-orange{background:rgba(214,138,46,.12); color:var(--warn); border-color:transparent;}
+.tag.prio-green{background:rgba(63,125,82,.12); color:var(--ok); border-color:transparent;}
+.tag.overdue{background:rgba(192,70,60,.15); color:var(--danger); border-color:transparent; font-weight:700;}
+.task-actions{display:flex; gap:4px;}
+.task-actions button{width:30px; height:30px; border-radius:8px; background:var(--bg); font-size:14px; display:flex; align-items:center; justify-content:center;}
+
+/* filter chips */
+.chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{white-space:nowrap; padding:8px 14px; border-radius:20px; background:var(--bg-card); border:1.5px solid var(--border); font-size:13px; font-weight:600; color:var(--text-soft);}
+.chip.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+
+/* Bottom nav */
+.bottomnav{position:fixed; bottom:0; left:0; right:0; background:var(--nav-bg); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); z-index:50;}
+.navbtn{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; background:none; color:var(--text-soft); font-size:10px; font-weight:600; padding:6px 2px; border-radius:10px;}
+.navbtn.active{color:var(--accent);}
+.navbtn .navicon{font-size:19px;}
+
+/* Modal */
+.overlay{position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:flex-end; z-index:100;}
+.sheet{background:var(--bg-card); width:100%; max-width:560px; margin:0 auto; border-radius:22px 22px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto; animation:slideup .25s ease;}
+@keyframes slideup{from{transform:translateY(100%);} to{transform:translateY(0);}}
+.sheet-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+.sheet-header h3{font-size:18px;}
+.close-x{width:32px; height:32px; border-radius:50%; background:var(--bg); font-size:16px;}
+.prio-select{display:flex; gap:8px; margin-bottom:10px;}
+.prio-opt{flex:1; padding:10px; border-radius:10px; border:1.5px solid var(--border); text-align:center; font-size:13px; font-weight:600; color:var(--text-soft);}
+.prio-opt.selected.red{background:rgba(192,70,60,.15); border-color:var(--danger); color:var(--danger);}
+.prio-opt.selected.orange{background:rgba(214,138,46,.15); border-color:var(--warn); color:var(--warn);}
+.prio-opt.selected.green{background:rgba(63,125,82,.15); border-color:var(--ok); color:var(--ok);}
+.list-select{display:flex; gap:8px; margin-bottom:10px;}
+.list-opt{flex:1; padding:9px; border-radius:10px; border:1.5px solid var(--border); text-align:center; font-size:12px; font-weight:600; color:var(--text-soft);}
+.list-opt.selected{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
+
+/* section titles */
+.section-title{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-soft); margin:18px 0 8px;}
+.empty-state{text-align:center; padding:30px 10px; color:var(--text-soft); font-size:14px;}
+
+/* habits */
+.habit-row{padding:12px 0; border-bottom:1px solid var(--border);}
+.habit-row:last-child{border-bottom:none;}
+.habit-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.habit-name{font-weight:600; font-size:14px; display:flex; align-items:center; gap:6px;}
+.streak{font-size:11px; color:var(--warn); font-weight:700;}
+.week-days{display:flex; gap:6px;}
+.day-cell{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;}
+.day-lbl{font-size:9px; color:var(--text-soft); font-weight:700;}
+.day-check{width:100%; aspect-ratio:1; border-radius:8px; background:var(--bg); border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:12px;}
+.day-check.done{background:var(--ok); border-color:var(--ok); color:#fff;}
+
+/* goals */
+.goal-card{padding:14px; border:1px solid var(--border); border-radius:14px; margin-bottom:10px;}
+.goal-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;}
+.goal-name{font-weight:700; font-size:15px;}
+.goal-pct{font-weight:800; color:var(--accent); font-size:15px;}
+
+/* focus */
+.focus-slot{display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border);}
+.focus-slot:last-child{border-bottom:none;}
+.focus-num{width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center;}
+.focus-empty{color:var(--text-soft); font-size:14px;}
+.mission-banner{background:linear-gradient(135deg,var(--ok),#2a5c3c); color:#fff; text-align:center; padding:16px; border-radius:14px; font-weight:700; margin-bottom:14px; animation:pop .4s ease;}
+@keyframes pop{from{transform:scale(.9); opacity:0;} to{transform:scale(1); opacity:1;}}
+
+/* wedding countdown */
+.countdown{display:flex; gap:8px; margin:12px 0;}
+.cd-box{flex:1; background:var(--bg); border-radius:12px; padding:12px 4px; text-align:center;}
+.cd-num{font-size:22px; font-weight:800; color:var(--accent);}
+.cd-lbl{font-size:10px; color:var(--text-soft); text-transform:uppercase; font-weight:700;}
+
+.checklist-item{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:14px;}
+.checklist-item:last-child{border-bottom:none;}
+.checklist-item.done span{text-decoration:line-through; color:var(--text-soft);}
+.small-check{width:20px; height:20px; min-width:20px; border-radius:6px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:11px;}
+.small-check.checked{background:var(--ok); border-color:var(--ok); color:#fff;}
+
+.expense-item{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);}
+.expense-item:last-child{border-bottom:none;}
+.expense-name{font-weight:600; font-size:14px;}
+.expense-meta{font-size:12px; color:var(--text-soft);}
+.expense-amount{font-weight:700; color:var(--danger); font-size:14px;}
+
+.fab{position:fixed; bottom:88px; right:18px; width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; font-size:26px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px rgba(0,0,0,.25); z-index:40;}
+.fab:active{transform:scale(.94);}
+
+.quote{font-style:italic; font-size:13px; opacity:.95;}
+
+.settings-item{display:flex; justify-content:space-between; align-items:center; padding:13px 0; border-bottom:1px solid var(--border);}
+.settings-item:last-child{border-bottom:none;}
+.toggle{width:46px; height:26px; border-radius:20px; background:var(--border); position:relative; transition:.2s;}
+.toggle.on{background:var(--accent);}
+.toggle::after{content:''; position:absolute; width:20px; height:20px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.2s;}
+.toggle.on::after{left:23px;}
+
+.toast{position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:30px; font-size:13px; font-weight:600; z-index:200; animation:fadeup .25s ease; box-shadow:0 4px 14px rgba(0,0,0,.2);}
+@keyframes fadeup{from{opacity:0; transform:translate(-50%,10px);} to{opacity:1; transform:translate(-50%,0);}}
+
+textarea{min-height:120px; resize:vertical;}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#b8863f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MON CAP">
+
+</head>
+<body data-theme="light">
+
+<div class="topbar">
+  <div class="brand">MON <span>CAP</span></div>
+  <button class="icon-btn" id="themeToggle">🌙</button>
+</div>
+
+<div class="container" id="viewAccueil"></div>
+<div class="container hidden" id="viewTaches"></div>
+<div class="container hidden" id="viewMariage"></div>
+<div class="container hidden" id="viewArgent"></div>
+<div class="container hidden" id="viewObjectifs"></div>
+<div class="container hidden" id="viewProgression"></div>
+<div class="container hidden" id="viewParametres"></div>
+
+<button class="fab hidden" id="fabAdd">+</button>
+
+<nav class="bottomnav">
+  <button class="navbtn active" data-view="Accueil"><span class="navicon">🏠</span>Accueil</button>
+  <button class="navbtn" data-view="Taches"><span class="navicon">✅</span>Tâches</button>
+  <button class="navbtn" data-view="Mariage"><span class="navicon">💍</span>Mariage</button>
+  <button class="navbtn" data-view="Argent"><span class="navicon">💰</span>Argent</button>
+  <button class="navbtn" data-view="Objectifs"><span class="navicon">🎯</span>Objectifs</button>
+  <button class="navbtn" data-view="Progression"><span class="navicon">📊</span>Stats</button>
+</nav>
+
+<div id="modalRoot"></div>
+
+<script>
+/* =========================================================
+   MON CAP — DASHBOARD PERSONNEL
+   Application 100% autonome, hors-ligne, localStorage
+========================================================= */
+
+/* ---------- CONSTANTES ---------- */
+const STORAGE_KEY = 'moncap_data_v1';
+const CATEGORIES = [
+  {id:'travail', label:'Travail', icon:'💼'},
+  {id:'finances', label:'Finances', icon:'💰'},
+  {id:'mariage', label:'Mariage', icon:'💍'},
+  {id:'couple', label:'Couple', icon:'❤️'},
+  {id:'maison', label:'Maison', icon:'🏠'},
+  {id:'personnel', label:'Personnel', icon:'🧠'},
+  {id:'sante', label:'Santé / forme', icon:'🏃‍♂️'},
+  {id:'lecture', label:'Lecture', icon:'📚'},
+  {id:'projets', label:'Projets', icon:'🚀'},
+  {id:'admin', label:'Administratif', icon:'📱'},
+];
+const QUOTES = [
+  "Chaque petite action construit la vie que tu veux.",
+  "La discipline d'aujourd'hui est la liberté de demain.",
+  "On ne construit pas une vie en un jour, mais un jour à la fois.",
+  "Fais-le maintenant. Plus tard n'existe pas toujours.",
+  "Le progrès, pas la perfection.",
+  "Un pas de plus vers ton objectif.",
+  "Ta discipline parle plus fort que tes excuses.",
+  "Construis en silence, laisse les résultats parler.",
+  "Petit à petit, l'oiseau fait son nid.",
+  "Le futur se construit dans les détails du présent."
+];
+const DAY_LABELS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+
+/* ---------- ETAT PAR DEFAUT ---------- */
+function defaultState(){
+  return {
+    settings:{ displayName:'', theme:'light', currency:'FCFA' },
+    tasks: [],
+    wedding:{
+      date:'', budgetTotal:0, saved:0,
+      checklist:{
+        couple:[
+          {id:'c1', text:'Discuter sérieusement de notre projet de mariage', done:false},
+          {id:'c2', text:'Définir une période cible', done:false},
+          {id:'c3', text:'Parler du logement', done:false},
+          {id:'c4', text:'Parler des finances', done:false},
+          {id:'c5', text:'Définir nos priorités', done:false},
+          {id:'c6', text:'Préparer progressivement les familles', done:false},
+        ],
+        finances:[
+          {id:'f1', text:'Définir le budget total', done:false},
+          {id:'f2', text:'Créer une épargne mariage', done:false},
+          {id:'f3', text:'Déterminer combien mettre de côté chaque mois', done:false},
+          {id:'f4', text:'Suivre l\'épargne', done:false},
+          {id:'f5', text:'Éviter les dépenses inutiles', done:false},
+        ],
+        future:[
+          {id:'v1', text:'Réfléchir au logement', done:false},
+          {id:'v2', text:'Préparer les dépenses du foyer', done:false},
+          {id:'v3', text:'Définir nos objectifs communs', done:false},
+          {id:'v4', text:'Préparer notre vie après le mariage', done:false},
+        ]
+      }
+    },
+    finance:{ monthlyIncome:0, expenses:[] },
+    habits:[
+      {id:'h1', name:'Lire 20 minutes', icon:'📖', doneDates:[]},
+      {id:'h2', name:'Faire du sport', icon:'🏃‍♂️', doneDates:[]},
+      {id:'h3', name:'Boire suffisamment d\'eau', icon:'💧', doneDates:[]},
+    ],
+    goals:[],
+    focus:{}, // { 'YYYY-MM-DD': [taskId, taskId, taskId] }
+    notes:'',
+  };
+}
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    // fusion sécurisée avec les valeurs par défaut (pour compatibilité future)
+    const def = defaultState();
+    return Object.assign(def, parsed, {
+      settings: Object.assign(def.settings, parsed.settings||{}),
+      wedding: Object.assign(def.wedding, parsed.wedding||{}, {
+        checklist: Object.assign(def.wedding.checklist, (parsed.wedding||{}).checklist||{})
+      }),
+      finance: Object.assign(def.finance, parsed.finance||{}),
+    });
+  }catch(e){
+    console.error('Erreur chargement données', e);
+    return defaultState();
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function uid(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function fmtMoney(n){
+  n = Number(n)||0;
+  return n.toLocaleString('fr-FR') + ' ' + state.settings.currency;
+}
+
+function fmtDateFR(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return d+'/'+m+'/'+y;
+}
+
+function catInfo(id){
+  return CATEGORIES.find(c=>c.id===id) || {id:id, label:id, icon:'📌'};
+}
+
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 1800);
+}
+
+/* ---------- THEME ---------- */
+function applyTheme(){
+  document.body.setAttribute('data-theme', state.settings.theme);
+  document.getElementById('themeToggle').textContent = state.settings.theme === 'dark' ? '☀️' : '🌙';
+}
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+  state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+  saveState(); applyTheme();
+});
+
+/* ---------- NAVIGATION ---------- */
+const VIEWS = ['Accueil','Taches','Mariage','Argent','Objectifs','Progression','Parametres'];
+let currentView = 'Accueil';
+
+function goTo(view){
+  currentView = view;
+  VIEWS.forEach(v=>{
+    document.getElementById('view'+v).classList.toggle('hidden', v!==view);
+  });
+  document.querySelectorAll('.navbtn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.view===view);
+  });
+  document.getElementById('fabAdd').classList.toggle('hidden', view!=='Taches');
+  renderAll();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.navbtn').forEach(b=>{
+  b.addEventListener('click', ()=>goTo(b.dataset.view));
+});
+document.getElementById('fabAdd').addEventListener('click', ()=>openTaskModal());
+
+/* =========================================================
+   RENDU — ACCUEIL
+========================================================= */
+let taskFilter = 'Toutes';
+let taskCatFilter = 'all';
+
+function getTodayTasks(){
+  const t = todayISO();
+  return state.tasks.filter(tk => tk.list==='today' || tk.date===t);
+}
+function isOverdue(tk){
+  if(tk.done || !tk.date) return false;
+  return tk.date < todayISO();
+}
+function completedToday(){
+  return getTodayTasks().filter(t=>t.done).length;
+}
+function progressToday(){
+  const todays = getTodayTasks();
+  if(todays.length===0) return 0;
+  return Math.round((todays.filter(t=>t.done).length / todays.length) * 100);
+}
+function overallGoalsProgress(){
+  if(state.goals.length===0) return 0;
+  const sum = state.goals.reduce((a,g)=>a+Number(g.progress||0),0);
+  return Math.round(sum/state.goals.length);
+}
+
+function renderAccueil(){
+  const el = document.getElementById('viewAccueil');
+  const hour = new Date().getHours();
+  const greeting = hour < 5 ? 'Bonne nuit' : hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : hour < 23 ? 'Bonsoir' : 'Bonne nuit';
+  const quote = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  const name = state.settings.displayName ? ', ' + state.settings.displayName : '';
+  const dateStr = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  const pct = progressToday();
+  const todays = getTodayTasks();
+  const remaining = todays.filter(t=>!t.done).length;
+
+  const focusList = getFocusToday();
+  const allFocusDone = focusList.length>0 && focusList.every(id=>{
+    const t = state.tasks.find(x=>x.id===id);
+    return t && t.done;
+  });
+
+  const priorityTasks = state.tasks.filter(t=>!t.done && (t.priority==='red')).slice(0,3);
+  const nextTasks = state.tasks.filter(t=>!t.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,4);
+  const activeGoals = state.goals.slice(0,3);
+  const overdueTasks = state.tasks.filter(isOverdue);
+
+  el.innerHTML = `
+    <div class="greet-card">
+      <h2>${greeting} 👋${name}</h2>
+      <div class="sub" style="text-transform:capitalize">${dateStr}</div>
+      <div class="quote">"${quote}"</div>
+      <div class="greet-stats">
+        <div class="greet-stat"><div class="num">${remaining}</div><div class="lbl">Restantes</div></div>
+        <div class="greet-stat"><div class="num">${completedToday()}</div><div class="lbl">Terminées</div></div>
+        <div class="greet-stat"><div class="num">${pct}%</div><div class="lbl">Progression</div></div>
+      </div>
+    </div>
+
+    ${allFocusDone ? `<div class="mission-banner">🔥 Mission accomplie.</div>` : ''}
+
+    <div class="card">
+      <h3>📈 Progression du jour</h3>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="muted">${pct}% des tâches du jour terminées</div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h3>🎯 Focus du jour (max 3)</h3><button class="btn-ghost" id="editFocusBtn">Modifier</button></div>
+      ${focusList.length===0 ? '<div class="focus-empty">Aucune priorité définie. Choisis jusqu\'à 3 priorités.</div>' :
+        focusList.map((id,i)=>{
+          const t = state.tasks.find(x=>x.id===id);
+          if(!t) return '';
+          return `<div class="focus-slot"><div class="focus-num">${i+1}</div>
+            <div class="checkbox ${t.done?'checked':''}" data-toggle-focus="${t.id}">${t.done?'✓':''}</div>
+            <div class="task-content"><div class="task-title" style="${t.done?'text-decoration:line-through;color:var(--text-soft)':''}">${escapeHtml(t.title)}</div></div>
+          </div>`;
+        }).join('')
+      }
+    </div>
+
+    ${overdueTasks.length>0 ? `<div class="card">
+      <h3>⚠️ À ne pas oublier</h3>
+      ${overdueTasks.slice(0,4).map(t=>`<div class="task"><div class="task-content"><div class="task-title">${escapeHtml(t.title)}</div><div class="task-meta"><span class="tag overdue">🔴 En retard — ${fmtDateFR(t.date)}</span></div></div></div>`).join('')}
+    </div>` : ''}
+
+    ${priorityTasks.length>0 ? `<div class="section-title">🔥 Priorités du jour</div>
+    <div class="card">${priorityTasks.map(t=>renderTaskRow(t)).join('')}</div>` : ''}
+
+    <div class="section-title">À faire ensuite</div>
+    <div class="card">
+      ${nextTasks.length===0 ? '<div class="empty-state">Rien de prévu. Ajoute une tâche ✨</div>' : nextTasks.map(t=>renderTaskRow(t)).join('')}
+    </div>
+
+    <div class="section-title">Objectifs en cours</div>
+    <div class="card">
+      ${activeGoals.length===0 ? '<div class="empty-state">Aucun objectif pour le moment.</div>' : activeGoals.map(g=>`
+        <div style="margin-bottom:12px;">
+          <div class="row"><strong style="font-size:14px">${escapeHtml(g.name)}</strong><span class="muted">${g.progress||0}%</span></div>
+          <div class="progress-thin-wrap"><div class="progress-thin-fill" style="width:${g.progress||0}%"></div></div>
+        </div>`).join('')}
+    </div>
+  `;
+
+  bindTaskRowEvents(el);
+  el.querySelector('#editFocusBtn')?.addEventListener('click', openFocusModal);
+  el.querySelectorAll('[data-toggle-focus]').forEach(b=>{
+    b.addEventListener('click', ()=>{ toggleTaskDone(b.dataset.toggleFocus); });
+  });
+}
+
+function getFocusToday(){
+  return state.focus[todayISO()] || [];
+}
+
+/* =========================================================
+   TACHES
+========================================================= */
+function renderTaskRow(t){
+  const c = catInfo(t.category);
+  const prioMap = {red:'🔴 Urgent', orange:'🟠 Important', green:'🟢 Normal'};
+  const prioClass = {red:'prio-red', orange:'prio-orange', green:'prio-green'};
+  return `<div class="task ${t.done?'done':''}" data-task-id="${t.id}">
+    <div class="checkbox ${t.done?'checked':''}" data-action="toggle">${t.done?'✓':''}</div>
+    <div class="task-content" data-action="edit">
+      <div class="task-title">${escapeHtml(t.title)}</div>
+      <div class="task-meta">
+        <span class="tag">${c.icon} ${c.label}</span>
+        ${t.priority ? `<span class="tag ${prioClass[t.priority]}">${prioMap[t.priority]}</span>`:''}
+        ${t.date ? `<span class="tag ${isOverdue(t)?'overdue':''}">📅 ${fmtDateFR(t.date)}${t.time?' · '+t.time:''}</span>`:''}
+        ${t.list==='today' ? `<span class="tag">Aujourd'hui</span>`:''}
+        ${t.list==='week' ? `<span class="tag">Cette semaine</span>`:''}
+        ${t.list==='later' ? `<span class="tag">Plus tard</span>`:''}
+      </div>
+    </div>
+    <div class="task-actions">
+      <button data-action="delete">🗑️</button>
+    </div>
+  </div>`;
+}
+
+function bindTaskRowEvents(container){
+  container.querySelectorAll('[data-task-id]').forEach(row=>{
+    const id = row.dataset.taskId;
+    row.querySelector('[data-action="toggle"]')?.addEventListener('click', (e)=>{ e.stopPropagation(); toggleTaskDone(id); });
+    row.querySelector('[data-action="edit"]')?.addEventListener('click', ()=>{ openTaskModal(id); });
+    row.querySelector('[data-action="delete"]')?.addEventListener('click', (e)=>{ e.stopPropagation(); deleteTask(id); });
+  });
+}
+
+function toggleTaskDone(id){
+  const t = state.tasks.find(x=>x.id===id);
+  if(!t) return;
+  t.done = !t.done;
+  saveState();
+  renderAll();
+  if(t.done) toast('Tâche terminée ✅');
+}
+
+function deleteTask(id){
+  if(!confirm('Supprimer cette tâche ?')) return;
+  state.tasks = state.tasks.filter(t=>t.id!==id);
+  Object.keys(state.focus).forEach(k=>{ state.focus[k] = state.focus[k].filter(x=>x!==id); });
+  saveState();
+  renderAll();
+  toast('Tâche supprimée');
+}
+
+function filteredTasks(){
+  let list = [...state.tasks];
+  const t = todayISO();
+  if(taskFilter==='Aujourd\'hui') list = list.filter(x=>x.list==='today' || x.date===t);
+  else if(taskFilter==='À faire') list = list.filter(x=>!x.done);
+  else if(taskFilter==='Terminées') list = list.filter(x=>x.done);
+  else if(taskFilter==='Urgentes') list = list.filter(x=>x.priority==='red');
+  if(taskCatFilter!=='all') list = list.filter(x=>x.category===taskCatFilter);
+  // tri : non faites d'abord, puis par date
+  list.sort((a,b)=>{
+    if(a.done!==b.done) return a.done? 1 : -1;
+    return (a.date||'9999').localeCompare(b.date||'9999');
+  });
+  return list;
+}
+
+function renderTaches(){
+  const el = document.getElementById('viewTaches');
+  const filters = ['Toutes',"Aujourd'hui",'À faire','Terminées','Urgentes'];
+  const list = filteredTasks();
+  el.innerHTML = `
+    <h2 style="margin-bottom:12px;">✅ Mes tâches</h2>
+    <div class="chips">
+      ${filters.map(f=>`<button class="chip ${taskFilter===f?'active':''}" data-filter="${f}">${f}</button>`).join('')}
+    </div>
+    <div class="chips">
+      <button class="chip ${taskCatFilter==='all'?'active':''}" data-cat="all">Toutes catégories</button>
+      ${CATEGORIES.map(c=>`<button class="chip ${taskCatFilter===c.id?'active':''}" data-cat="${c.id}">${c.icon} ${c.label}</button>`).join('')}
+    </div>
+    <div class="card">
+      ${list.length===0 ? '<div class="empty-state">Aucune tâche ici. Appuie sur + pour en ajouter une.</div>' : list.map(t=>renderTaskRow(t)).join('')}
+    </div>
+    <button class="btn btn-block" id="addTaskBtnInline">+ Ajouter une tâche</button>
+  `;
+  el.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click', ()=>{ taskFilter=b.dataset.filter; renderTaches(); }));
+  el.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click', ()=>{ taskCatFilter=b.dataset.cat; renderTaches(); }));
+  el.querySelector('#addTaskBtnInline').addEventListener('click', ()=>openTaskModal());
+  bindTaskRowEvents(el);
+}
+
+/* ---- Modal Ajout / Edition tâche ---- */
+function openTaskModal(taskId){
+  const editing = taskId ? state.tasks.find(t=>t.id===taskId) : null;
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="taskOverlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>${editing?'Modifier la tâche':'Nouvelle tâche'}</h3><button class="close-x" id="closeTaskModal">✕</button></div>
+      <div class="field"><label>Titre</label><input id="tTitle" placeholder="Ex : Appeler le fournisseur" value="${editing?escapeHtml(editing.title):''}"></div>
+      <div class="field"><label>Priorité</label>
+        <div class="prio-select">
+          <div class="prio-opt red" data-prio="red">🔴 Urgent</div>
+          <div class="prio-opt orange" data-prio="orange">🟠 Important</div>
+          <div class="prio-opt green" data-prio="green">🟢 Normal</div>
+        </div>
+      </div>
+      <div class="field"><label>Catégorie</label>
+        <select id="tCat">${CATEGORIES.map(c=>`<option value="${c.id}">${c.icon} ${c.label}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Quand</label>
+        <div class="list-select">
+          <div class="list-opt" data-list="today">Aujourd'hui</div>
+          <div class="list-opt" data-list="week">Cette semaine</div>
+          <div class="list-opt" data-list="later">Plus tard</div>
+        </div>
+      </div>
+      <div class="field"><label>Date</label><input type="date" id="tDate" value="${editing&&editing.date?editing.date:''}"></div>
+      <div class="field"><label>Heure (facultatif)</label><input type="time" id="tTime" value="${editing&&editing.time?editing.time:''}"></div>
+      <div class="field"><label>Note</label><textarea id="tNote" placeholder="Détails...">${editing&&editing.note?escapeHtml(editing.note):''}</textarea></div>
+      <button class="btn btn-block" id="saveTaskBtn">${editing?'Enregistrer':'Ajouter la tâche'}</button>
+      ${editing?'<button class="btn-outline btn-block" style="margin-top:8px;color:var(--danger)" id="deleteTaskBtn">Supprimer</button>':''}
+    </div>
+  </div>`;
+  let selectedPrio = editing ? editing.priority : 'orange';
+  let selectedList = editing ? editing.list : 'today';
+  function refreshSelectUI(){
+    root.querySelectorAll('.prio-opt').forEach(o=>o.classList.toggle('selected', o.dataset.prio===selectedPrio));
+    root.querySelectorAll('.list-opt').forEach(o=>o.classList.toggle('selected', o.dataset.list===selectedList));
+  }
+  root.querySelector('#tCat').value = editing ? editing.category : CATEGORIES[0].id;
+  refreshSelectUI();
+
+  root.querySelectorAll('.prio-opt').forEach(o=>o.addEventListener('click', ()=>{ selectedPrio=o.dataset.prio; refreshSelectUI(); }));
+  root.querySelectorAll('.list-opt').forEach(o=>o.addEventListener('click', ()=>{ selectedList=o.dataset.list; refreshSelectUI(); }));
+
+  function closeModal(){ root.innerHTML=''; }
+  root.querySelector('#closeTaskModal').addEventListener('click', closeModal);
+  root.querySelector('#taskOverlay').addEventListener('click', (e)=>{ if(e.target.id==='taskOverlay') closeModal(); });
+
+  root.querySelector('#saveTaskBtn').addEventListener('click', ()=>{
+    const title = root.querySelector('#tTitle').value.trim();
+    if(!title){ toast('Ajoute un titre à ta tâche'); return; }
+    const data = {
+      title,
+      priority: selectedPrio,
+      category: root.querySelector('#tCat').value,
+      list: selectedList,
+      date: root.querySelector('#tDate').value,
+      time: root.querySelector('#tTime').value,
+      note: root.querySelector('#tNote').value.trim(),
+    };
+    if(editing){
+      Object.assign(editing, data);
+      toast('Tâche modifiée');
+    }else{
+      state.tasks.push(Object.assign({id:uid(), done:false}, data));
+      toast('Tâche ajoutée');
+    }
+    saveState();
+    closeModal();
+    renderAll();
+  });
+
+  if(editing){
+    root.querySelector('#deleteTaskBtn').addEventListener('click', ()=>{
+      closeModal();
+      deleteTask(editing.id);
+    });
+  }
+}
+
+/* ---- Modal Focus du jour ---- */
+function openFocusModal(){
+  const root = document.getElementById('modalRoot');
+  const current = getFocusToday();
+  const openTasks = state.tasks.filter(t=>!t.done);
+  root.innerHTML = `
+  <div class="overlay" id="focusOverlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>🎯 Mes 3 priorités du jour</h3><button class="close-x" id="closeFocusModal">✕</button></div>
+      <div class="muted" style="margin-bottom:10px;">Sélectionne jusqu'à 3 tâches prioritaires pour aujourd'hui.</div>
+      <div id="focusList">
+        ${openTasks.length===0 ? '<div class="empty-state">Ajoute d\'abord des tâches.</div>' : openTasks.map(t=>`
+          <div class="checklist-item">
+            <div class="small-check ${current.includes(t.id)?'checked':''}" data-focus-pick="${t.id}">${current.includes(t.id)?'✓':''}</div>
+            <span>${escapeHtml(t.title)}</span>
+          </div>`).join('')}
+      </div>
+      <button class="btn btn-block" style="margin-top:14px;" id="saveFocusBtn">Enregistrer</button>
+    </div>
+  </div>`;
+  let picked = [...current];
+  function refresh(){
+    root.querySelectorAll('[data-focus-pick]').forEach(el=>{
+      const id = el.dataset.focusPick;
+      el.classList.toggle('checked', picked.includes(id));
+      el.textContent = picked.includes(id) ? '✓' : '';
+    });
+  }
+  root.querySelectorAll('[data-focus-pick]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const id = el.dataset.focusPick;
+      if(picked.includes(id)) picked = picked.filter(x=>x!==id);
+      else{
+        if(picked.length>=3){ toast('Maximum 3 priorités par jour'); return; }
+        picked.push(id);
+      }
+      refresh();
+    });
+  });
+  function closeModal(){ root.innerHTML=''; }
+  root.querySelector('#closeFocusModal').addEventListener('click', closeModal);
+  root.querySelector('#focusOverlay').addEventListener('click',(e)=>{ if(e.target.id==='focusOverlay') closeModal(); });
+  root.querySelector('#saveFocusBtn').addEventListener('click', ()=>{
+    state.focus[todayISO()] = picked;
+    saveState();
+    closeModal();
+    renderAll();
+    toast('Priorités enregistrées');
+  });
+}
+
+/* =========================================================
+   MARIAGE
+========================================================= */
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const target = new Date(dateStr+'T00:00:00');
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const diff = Math.ceil((target-now)/(1000*60*60*24));
+  return diff;
+}
+
+function renderMariage(){
+  const el = document.getElementById('viewMariage');
+  const w = state.wedding;
+  const days = daysUntil(w.date);
+  const pct = w.budgetTotal>0 ? Math.min(100, Math.round((w.saved/w.budgetTotal)*100)) : 0;
+  const remaining = Math.max(0, (w.budgetTotal||0) - (w.saved||0));
+
+  el.innerHTML = `
+    <h2 style="margin-bottom:12px;">💍 Notre mariage</h2>
+    <div class="card">
+      <h3>Date cible</h3>
+      <input type="date" id="wDate" value="${w.date||''}">
+      ${days!==null ? `
+      <div class="countdown">
+        <div class="cd-box"><div class="cd-num">${days>=0?days:0}</div><div class="cd-lbl">Jours</div></div>
+        <div class="cd-box"><div class="cd-num">${days>=0?Math.floor(days/7):0}</div><div class="cd-lbl">Semaines</div></div>
+        <div class="cd-box"><div class="cd-num">${days>=0?Math.floor(days/30):0}</div><div class="cd-lbl">Mois</div></div>
+      </div>` : '<div class="muted">Définis une date cible pour voir le compte à rebours.</div>'}
+    </div>
+
+    <div class="card">
+      <h3>💰 Budget mariage</h3>
+      <div class="field"><label>Budget prévu</label><input type="number" id="wBudget" value="${w.budgetTotal||''}" placeholder="0"></div>
+      <div class="field"><label>Déjà économisé</label><input type="number" id="wSaved" value="${w.saved||''}" placeholder="0"></div>
+      <button class="btn-ghost" id="wSaveBudgetBtn" style="margin-bottom:10px;">Enregistrer</button>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="row" style="margin-top:6px;">
+        <span class="muted">${pct}% atteint</span>
+        <span class="muted">Reste : ${fmtMoney(remaining)}</span>
+      </div>
+      <button class="btn btn-block" style="margin-top:12px;" id="quickAddSaveBtn">+ Ajouter une épargne du mois</button>
+    </div>
+
+    <div class="card">
+      <h3>❤️ Checklist Couple</h3>
+      ${w.checklist.couple.map(i=>renderChecklistItem('couple', i)).join('')}
+    </div>
+    <div class="card">
+      <h3>💰 Checklist Finances</h3>
+      ${w.checklist.finances.map(i=>renderChecklistItem('finances', i)).join('')}
+    </div>
+    <div class="card">
+      <h3>🏠 Checklist Vie future</h3>
+      ${w.checklist.future.map(i=>renderChecklistItem('future', i)).join('')}
+    </div>
+  `;
+
+  el.querySelector('#wDate').addEventListener('change', (e)=>{ w.date = e.target.value; saveState(); renderMariage(); });
+  el.querySelector('#wSaveBudgetBtn').addEventListener('click', ()=>{
+    w.budgetTotal = Number(el.querySelector('#wBudget').value)||0;
+    w.saved = Number(el.querySelector('#wSaved').value)||0;
+    saveState(); renderMariage(); toast('Budget mis à jour');
+  });
+  el.querySelector('#quickAddSaveBtn').addEventListener('click', ()=>{
+    const amount = prompt('Montant à ajouter à l\'épargne mariage :');
+    if(amount===null) return;
+    const n = Number(amount);
+    if(isNaN(n)||n<=0){ toast('Montant invalide'); return; }
+    w.saved = (w.saved||0) + n;
+    saveState(); renderMariage(); toast('Épargne mise à jour ✅');
+  });
+  el.querySelectorAll('[data-check]').forEach(box=>{
+    box.addEventListener('click', ()=>{
+      const [section,id] = box.dataset.check.split('|');
+      const item = w.checklist[section].find(i=>i.id===id);
+      item.done = !item.done;
+      saveState(); renderMariage();
+    });
+  });
+}
+
+function renderChecklistItem(section, item){
+  return `<div class="checklist-item ${item.done?'done':''}">
+    <div class="small-check ${item.done?'checked':''}" data-check="${section}|${item.id}">${item.done?'✓':''}</div>
+    <span>${escapeHtml(item.text)}</span>
+  </div>`;
+}
+
+/* =========================================================
+   ARGENT / FINANCES
+========================================================= */
+function renderArgent(){
+  const el = document.getElementById('viewArgent');
+  const f = state.finance;
+  const totalExpenses = f.expenses.reduce((a,e)=>a+Number(e.amount||0),0);
+  const remaining = (f.monthlyIncome||0) - totalExpenses;
+  const wedPct = state.wedding.budgetTotal>0 ? Math.min(100, Math.round((state.wedding.saved/state.wedding.budgetTotal)*100)) : 0;
+
+  el.innerHTML = `
+    <h2 style="margin-bottom:12px;">💰 Mes finances</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num">${fmtMoney(f.monthlyIncome||0)}</div><div class="lbl">Revenu mensuel</div></div>
+      <div class="stat-box"><div class="num">${fmtMoney(totalExpenses)}</div><div class="lbl">Dépenses</div></div>
+      <div class="stat-box"><div class="num">${fmtMoney(remaining)}</div><div class="lbl">Reste disponible</div></div>
+      <div class="stat-box"><div class="num">${fmtMoney(state.wedding.saved||0)}</div><div class="lbl">Épargne mariage</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Revenu mensuel</h3>
+      <input type="number" id="incomeInput" value="${f.monthlyIncome||''}" placeholder="0">
+      <button class="btn-ghost" id="saveIncomeBtn">Enregistrer</button>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Objectif mariage</h3>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${wedPct}%"></div></div>
+      <div class="muted">${wedPct}% du budget mariage atteint</div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h3>Dépenses</h3><button class="btn-ghost" id="addExpenseBtn">+ Ajouter</button></div>
+      ${f.expenses.length===0 ? '<div class="empty-state">Aucune dépense enregistrée.</div>' :
+        [...f.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`
+        <div class="expense-item">
+          <div>
+            <div class="expense-name">${escapeHtml(e.name)}</div>
+            <div class="expense-meta">${catInfo(e.category).icon} ${catInfo(e.category).label} ${e.date?'· '+fmtDateFR(e.date):''}</div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <div class="expense-amount">-${fmtMoney(e.amount)}</div>
+            <button data-del-exp="${e.id}" style="background:none;color:var(--text-soft);font-size:16px;">✕</button>
+          </div>
+        </div>`).join('')
+      }
+    </div>
+  `;
+
+  el.querySelector('#saveIncomeBtn').addEventListener('click', ()=>{
+    f.monthlyIncome = Number(el.querySelector('#incomeInput').value)||0;
+    saveState(); renderArgent(); toast('Revenu mis à jour');
+  });
+  el.querySelector('#addExpenseBtn').addEventListener('click', openExpenseModal);
+  el.querySelectorAll('[data-del-exp]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      f.expenses = f.expenses.filter(e=>e.id!==b.dataset.delExp);
+      saveState(); renderArgent();
+    });
+  });
+}
+
+function openExpenseModal(){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="expOverlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>Nouvelle dépense</h3><button class="close-x" id="closeExpModal">✕</button></div>
+      <div class="field"><label>Nom</label><input id="eName" placeholder="Ex : Courses"></div>
+      <div class="field"><label>Montant</label><input type="number" id="eAmount" placeholder="0"></div>
+      <div class="field"><label>Catégorie</label>
+        <select id="eCat">${CATEGORIES.map(c=>`<option value="${c.id}">${c.icon} ${c.label}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Date</label><input type="date" id="eDate" value="${todayISO()}"></div>
+      <button class="btn btn-block" id="saveExpBtn">Ajouter</button>
+    </div>
+  </div>`;
+  function closeModal(){ root.innerHTML=''; }
+  root.querySelector('#closeExpModal').addEventListener('click', closeModal);
+  root.querySelector('#expOverlay').addEventListener('click',(e)=>{ if(e.target.id==='expOverlay') closeModal(); });
+  root.querySelector('#saveExpBtn').addEventListener('click', ()=>{
+    const name = root.querySelector('#eName').value.trim();
+    const amount = Number(root.querySelector('#eAmount').value);
+    if(!name || !amount){ toast('Renseigne un nom et un montant'); return; }
+    state.finance.expenses.push({
+      id: uid(), name, amount,
+      category: root.querySelector('#eCat').value,
+      date: root.querySelector('#eDate').value
+    });
+    saveState(); closeModal(); renderArgent(); toast('Dépense ajoutée');
+  });
+}
+
+/* =========================================================
+   OBJECTIFS
+========================================================= */
+function renderObjectifs(){
+  const el = document.getElementById('viewObjectifs');
+  el.innerHTML = `
+    <div class="row" style="margin-bottom:12px;"><h2>🎯 Mes objectifs</h2><button class="btn-ghost" id="addGoalBtn">+ Ajouter</button></div>
+    ${state.goals.length===0 ? '<div class="card"><div class="empty-state">Aucun objectif pour le moment. Ajoute ton premier objectif ✨</div></div>' :
+      state.goals.map(g=>`
+      <div class="goal-card" data-goal="${g.id}">
+        <div class="goal-top">
+          <div><div class="goal-name">${escapeHtml(g.name)}</div><div class="muted">${catInfo(g.category).icon} ${catInfo(g.category).label}${g.deadline?' · '+fmtDateFR(g.deadline):''}</div></div>
+          <div class="goal-pct">${g.progress||0}%</div>
+        </div>
+        <div class="progress-thin-wrap"><div class="progress-thin-fill" style="width:${g.progress||0}%"></div></div>
+        ${g.description ? `<div class="muted" style="margin-top:8px;">${escapeHtml(g.description)}</div>` : ''}
+        <div class="row" style="margin-top:10px;">
+          <input type="range" min="0" max="100" value="${g.progress||0}" data-progress-goal="${g.id}" style="width:70%; padding:0;">
+          <button data-del-goal="${g.id}" style="background:none; color:var(--text-soft); font-size:16px;">🗑️</button>
+        </div>
+      </div>`).join('')
+    }
+  `;
+  el.querySelector('#addGoalBtn').addEventListener('click', openGoalModal);
+  el.querySelectorAll('[data-progress-goal]').forEach(r=>{
+    r.addEventListener('input', ()=>{
+      const g = state.goals.find(x=>x.id===r.dataset.progressGoal);
+      g.progress = Number(r.value);
+      g.progress===100 ? toast('Objectif atteint 🎉') : null;
+      saveState();
+      const card = el.querySelector(`[data-goal="${g.id}"]`);
+      card.querySelector('.goal-pct').textContent = g.progress+'%';
+      card.querySelector('.progress-thin-fill').style.width = g.progress+'%';
+    });
+  });
+  el.querySelectorAll('[data-del-goal]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      if(!confirm('Supprimer cet objectif ?')) return;
+      state.goals = state.goals.filter(g=>g.id!==b.dataset.delGoal);
+      saveState(); renderObjectifs();
+    });
+  });
+}
+
+function openGoalModal(){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="goalOverlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>Nouvel objectif</h3><button class="close-x" id="closeGoalModal">✕</button></div>
+      <div class="field"><label>Nom</label><input id="gName" placeholder="Ex : Me marier"></div>
+      <div class="field"><label>Catégorie</label>
+        <select id="gCat">${CATEGORIES.map(c=>`<option value="${c.id}">${c.icon} ${c.label}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Date limite</label><input type="date" id="gDeadline"></div>
+      <div class="field"><label>Description</label><textarea id="gDesc" placeholder="Détails de l'objectif..."></textarea></div>
+      <button class="btn btn-block" id="saveGoalBtn">Ajouter l'objectif</button>
+    </div>
+  </div>`;
+  function closeModal(){ root.innerHTML=''; }
+  root.querySelector('#closeGoalModal').addEventListener('click', closeModal);
+  root.querySelector('#goalOverlay').addEventListener('click',(e)=>{ if(e.target.id==='goalOverlay') closeModal(); });
+  root.querySelector('#saveGoalBtn').addEventListener('click', ()=>{
+    const name = root.querySelector('#gName').value.trim();
+    if(!name){ toast('Ajoute un nom à ton objectif'); return; }
+    state.goals.push({
+      id: uid(), name,
+      category: root.querySelector('#gCat').value,
+      deadline: root.querySelector('#gDeadline').value,
+      description: root.querySelector('#gDesc').value.trim(),
+      progress: 0, steps:[]
+    });
+    saveState(); closeModal(); renderObjectifs(); toast('Objectif ajouté 🎯');
+  });
+}
+
+/* =========================================================
+   PROGRESSION / STATISTIQUES + HABITUDES
+========================================================= */
+function startOfWeek(){
+  const d = new Date();
+  const day = (d.getDay()+6)%7; // lundi=0
+  d.setDate(d.getDate()-day);
+  d.setHours(0,0,0,0);
+  return d;
+}
+function isoOffset(base, offset){
+  const d = new Date(base);
+  d.setDate(d.getDate()+offset);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function tasksCompletedInRange(daysBack){
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate()-daysBack);
+  const cutoffISO = cutoff.toISOString().slice(0,10);
+  return state.tasks.filter(t=>t.done && t.date && t.date>=cutoffISO).length;
+}
+
+function habitStreak(habit){
+  let streak = 0;
+  let cursor = new Date();
+  while(true){
+    const iso = cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(cursor.getDate()).padStart(2,'0');
+    if(habit.doneDates.includes(iso)){ streak++; cursor.setDate(cursor.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+function renderHabitsCard(){
+  const week = startOfWeek();
+  return `<div class="card">
+    <div class="row"><h3>🔥 Mes habitudes</h3><button class="btn-ghost" id="addHabitBtn">+ Ajouter</button></div>
+    ${state.habits.length===0 ? '<div class="empty-state">Ajoute ta première habitude.</div>' : state.habits.map(h=>{
+      const streak = habitStreak(h);
+      return `<div class="habit-row">
+        <div class="habit-top">
+          <div class="habit-name">${h.icon} ${escapeHtml(h.name)}</div>
+          <div class="row" style="gap:8px;"><span class="streak">🔥 ${streak}j</span><button data-del-habit="${h.id}" style="background:none;color:var(--text-soft);">✕</button></div>
+        </div>
+        <div class="week-days">
+          ${DAY_LABELS.map((lbl,i)=>{
+            const iso = isoOffset(week,i);
+            const done = h.doneDates.includes(iso);
+            const future = iso > todayISO();
+            return `<div class="day-cell"><div class="day-lbl">${lbl}</div><div class="day-check ${done?'done':''}" ${future?'style="opacity:.35"':''} data-habit-day="${h.id}|${iso}">${done?'✓':''}</div></div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function bindHabitsEvents(container){
+  container.querySelector('#addHabitBtn')?.addEventListener('click', openHabitModal);
+  container.querySelectorAll('[data-del-habit]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      state.habits = state.habits.filter(h=>h.id!==b.dataset.delHabit);
+      saveState(); renderAll();
+    });
+  });
+  container.querySelectorAll('[data-habit-day]').forEach(cell=>{
+    cell.addEventListener('click', ()=>{
+      const [hid, iso] = cell.dataset.habitDay.split('|');
+      if(iso > todayISO()) return; // pas de coche dans le futur
+      const h = state.habits.find(x=>x.id===hid);
+      if(h.doneDates.includes(iso)) h.doneDates = h.doneDates.filter(d=>d!==iso);
+      else h.doneDates.push(iso);
+      saveState(); renderAll();
+    });
+  });
+}
+
+function openHabitModal(){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="habitOverlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>Nouvelle habitude</h3><button class="close-x" id="closeHabitModal">✕</button></div>
+      <div class="field"><label>Emoji</label><input id="hIcon" value="✨" maxlength="4"></div>
+      <div class="field"><label>Nom</label><input id="hName" placeholder="Ex : Lire 20 minutes"></div>
+      <button class="btn btn-block" id="saveHabitBtn">Ajouter</button>
+    </div>
+  </div>`;
+  function closeModal(){ root.innerHTML=''; }
+  root.querySelector('#closeHabitModal').addEventListener('click', closeModal);
+  root.querySelector('#habitOverlay').addEventListener('click',(e)=>{ if(e.target.id==='habitOverlay') closeModal(); });
+  root.querySelector('#saveHabitBtn').addEventListener('click', ()=>{
+    const name = root.querySelector('#hName').value.trim();
+    if(!name){ toast('Ajoute un nom'); return; }
+    state.habits.push({id:uid(), name, icon: root.querySelector('#hIcon').value.trim()||'✨', doneDates:[]});
+    saveState(); closeModal(); renderAll(); toast('Habitude ajoutée');
+  });
+}
+
+function renderProgression(){
+  const el = document.getElementById('viewProgression');
+  const doneWeek = tasksCompletedInRange(7);
+  const doneMonth = tasksCompletedInRange(30);
+  const totalTasks = state.tasks.length;
+  const doneTotal = state.tasks.filter(t=>t.done).length;
+  const successRate = totalTasks>0 ? Math.round((doneTotal/totalTasks)*100) : 0;
+  const habitsToday = state.habits.filter(h=>h.doneDates.includes(todayISO())).length;
+  const wedPct = state.wedding.budgetTotal>0 ? Math.min(100, Math.round((state.wedding.saved/state.wedding.budgetTotal)*100)) : 0;
+  const goalsPct = overallGoalsProgress();
+
+  // mini bar chart : 7 derniers jours - tâches terminées par jour
+  const week = startOfWeek();
+  const chartData = DAY_LABELS.map((lbl,i)=>{
+    const iso = isoOffset(week,i);
+    const count = state.tasks.filter(t=>t.done && t.date===iso).length;
+    return {lbl, count};
+  });
+  const maxCount = Math.max(1, ...chartData.map(d=>d.count));
+
+  el.innerHTML = `
+    <h2 style="margin-bottom:12px;">📊 Progression</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num">${doneWeek}</div><div class="lbl">Terminées / semaine</div></div>
+      <div class="stat-box"><div class="num">${doneMonth}</div><div class="lbl">Terminées / mois</div></div>
+      <div class="stat-box"><div class="num">${successRate}%</div><div class="lbl">Taux de réussite</div></div>
+      <div class="stat-box"><div class="num">${habitsToday}/${state.habits.length}</div><div class="lbl">Habitudes aujourd'hui</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Tâches terminées — 7 derniers jours</h3>
+      <div style="display:flex; align-items:flex-end; gap:8px; height:100px; margin-top:10px;">
+        ${chartData.map(d=>`
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;">
+            <div style="width:100%; background:var(--accent); border-radius:6px 6px 0 0; height:${(d.count/maxCount)*70}px; min-height:2px;"></div>
+            <div style="font-size:10px; color:var(--text-soft); font-weight:700;">${d.lbl}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💍 Progression mariage</h3>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${wedPct}%"></div></div>
+      <div class="muted">${wedPct}% du budget épargné</div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Progression globale des objectifs</h3>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${goalsPct}%"></div></div>
+      <div class="muted">${goalsPct}% en moyenne sur ${state.goals.length} objectif(s)</div>
+    </div>
+
+    ${renderHabitsCard()}
+
+    <div class="card">
+      <h3>📝 Notes rapides</h3>
+      <textarea id="notesArea" placeholder="Écris une note...">${escapeHtml(state.notes||'')}</textarea>
+      <div class="muted">Sauvegarde automatique</div>
+    </div>
+  `;
+  bindHabitsEvents(el);
+  let notesTimer;
+  el.querySelector('#notesArea').addEventListener('input', (e)=>{
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(()=>{ state.notes = e.target.value; saveState(); }, 400);
+  });
+}
+
+/* =========================================================
+   PARAMETRES
+========================================================= */
+function renderParametres(){
+  const el = document.getElementById('viewParametres');
+  el.innerHTML = `
+    <h2 style="margin-bottom:12px;">⚙️ Paramètres</h2>
+    <div class="card">
+      <div class="field"><label>Nom affiché</label><input id="pName" value="${escapeHtml(state.settings.displayName||'')}" placeholder="Ton prénom"></div>
+      <div class="field"><label>Devise</label><input id="pCurrency" value="${escapeHtml(state.settings.currency||'FCFA')}"></div>
+      <button class="btn btn-block" id="saveSettingsBtn">Enregistrer</button>
+    </div>
+    <div class="card">
+      <div class="settings-item"><span>Thème sombre</span><div class="toggle ${state.settings.theme==='dark'?'on':''}" id="themeToggleSettings"></div></div>
+    </div>
+    <div class="card">
+      <h3>💾 Sauvegarde</h3>
+      <button class="btn-outline btn-block" style="margin-bottom:10px;" id="exportBtn">⬇️ Exporter mes données (JSON)</button>
+      <label style="cursor:pointer;">
+        <div class="btn-outline btn-block" style="text-align:center; margin-bottom:10px;">⬆️ Importer mes données</div>
+        <input type="file" id="importFile" accept=".json" style="display:none;">
+      </label>
+      <button class="btn-outline btn-block" style="color:var(--danger); border-color:var(--danger);" id="resetBtn">🗑️ Réinitialiser toutes les données</button>
+    </div>
+    <div class="muted" style="text-align:center; padding:10px 0;">MON CAP — construis ta vie, une action à la fois.</div>
+  `;
+  el.querySelector('#saveSettingsBtn').addEventListener('click', ()=>{
+    state.settings.displayName = el.querySelector('#pName').value.trim();
+    state.settings.currency = el.querySelector('#pCurrency').value.trim() || 'FCFA';
+    saveState(); toast('Paramètres enregistrés'); renderAll();
+  });
+  el.querySelector('#themeToggleSettings').addEventListener('click', ()=>{
+    state.settings.theme = state.settings.theme==='dark' ? 'light' : 'dark';
+    saveState(); applyTheme(); renderParametres();
+  });
+  el.querySelector('#exportBtn').addEventListener('click', exportData);
+  el.querySelector('#importFile').addEventListener('change', importData);
+  el.querySelector('#resetBtn').addEventListener('click', resetData);
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mon-cap-donnees-'+todayISO()+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast('Export terminé ✅');
+}
+
+function importData(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt)=>{
+    try{
+      const imported = JSON.parse(evt.target.result);
+      if(!confirm('Importer ces données ? Cela remplacera tes données actuelles.')) return;
+      state = Object.assign(defaultState(), imported);
+      saveState();
+      applyTheme();
+      renderAll();
+      toast('Données importées ✅');
+    }catch(err){
+      toast('Fichier invalide');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function resetData(){
+  if(!confirm('⚠️ Cette action supprimera DÉFINITIVEMENT toutes tes données. Continuer ?')) return;
+  if(!confirm('Es-tu vraiment sûr ? Cette action est irréversible.')) return;
+  state = defaultState();
+  saveState();
+  applyTheme();
+  renderAll();
+  toast('Toutes les données ont été réinitialisées');
+}
+
+/* =========================================================
+   UTILS
+========================================================= */
+function escapeHtml(str){
+  if(str===undefined || str===null) return '';
+  return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------- RENDU GLOBAL ---------- */
+function renderAll(){
+  if(currentView==='Accueil') renderAccueil();
+  else if(currentView==='Taches') renderTaches();
+  else if(currentView==='Mariage') renderMariage();
+  else if(currentView==='Argent') renderArgent();
+  else if(currentView==='Objectifs') renderObjectifs();
+  else if(currentView==='Progression') renderProgression();
+  else if(currentView==='Parametres') renderParametres();
+}
+
+/* ---------- Accès Paramètres via l'icône du haut si besoin ---------- */
+document.getElementById('themeToggle').addEventListener('contextmenu',(e)=>{ e.preventDefault(); goTo('Parametres'); });
+
+/* petit lien vers paramètres depuis Progression (ajouté dans le nav via long-press ci-dessus),
+   + accès rapide : double-tap sur le titre MON CAP */
+document.querySelector('.brand').addEventListener('dblclick', ()=>goTo('Parametres'));
+document.querySelector('.brand').style.cursor='pointer';
+
+/* ---------- INITIALISATION ---------- */
+applyTheme();
+goTo('Accueil');
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => {
+      console.warn("Service Worker non enregistré :", err);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
